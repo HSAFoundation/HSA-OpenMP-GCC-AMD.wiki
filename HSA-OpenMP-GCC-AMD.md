@@ -1,6 +1,6 @@
 # Introduction
 * HSA-OpenMP work aim towards enabling OpenMP users to target HSA device with minimal effort. This involves one-time-setup of HSA platform, building OpenMP applications using GCC(from hsa branch) and running on a HSA device.
-* NOTE: The initial work started with supporting some of the constructs of OpenMP 3.1 spec   
+* NOTE: The initial work started with supporting some of the loop constructs of OpenMP 3.1 spec   
 
 # What is HSA
 * If you are new to HSA, refer http://developer.amd.com/resources/heterogeneous-computing/what-is-heterogeneous-system-architecture-hsa/ to familiarize yourself
@@ -24,12 +24,14 @@ The following is a reference hardware configuration that was used for testing pu
    * OKRA runtime available at https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device 
 
 ### OS
-   * Ubuntu users: 14.04 64-bit edition available at http://www.ubuntu.com/download
-   * OpenSuSE users: Install x86_64 openSUSE 13.1 from http://software.opensuse.org/131/en.
+Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
+   * Ubuntu : 14.04 64-bit edition available at http://www.ubuntu.com/download
+   * OpenSuSE : Install x86_64 openSUSE 13.1 from http://software.opensuse.org/131/en.
 
 ### Other Software packages
-   * build-essential and build-dependency packages
-   * Flex, bison, git, gcc, gcc-c++, make, mpfr-devel, gmp-devel, mpc-devel, libelf-dev, libdwarf-dev, libmpc-dev
+   * build-dependency package. On Ubuntu run "sudo apt-get build-dep gcc" at shell prompt
+   * build-essential package. On Ubuntu run "sudo apt-get install build-essential" at shell prompt
+   * Flex, bison, git, gcc, gcc-c++, make, libelf-dev
 
 ### GCC
    * GCC with HSA support available in 'hsa' branch at http://gcc.gnu.org/svn/gcc/branches/hsa/
@@ -133,7 +135,7 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
     Valid GPU ID is detected:...................Yes
     Can run HSA.................................YES
 ```
-
+  *  
 # Sanity check OKRA setup
    * To sanity check your install you can run a small Squares test app (binary) - Set right environment variables in env.sh (runtime, kfd and hsakmt, see below for reference)
 ```
@@ -160,7 +162,7 @@ PASSED
 ```
   $ git clone https://github.com/HSAFoundation/HSA-OpenMP-GCC-AMD.git
 ```
-* Set PATH enviroment variables
+* Set PATH of OKRA, HSA-Runtime, libhsakmt and GCC in 'env.sh'
 ```
   $ cd HSA-OpenMP-GCC-AMD/samples
   $ cat env.sh
@@ -226,6 +228,6 @@ Complete support for OpenMP 3.1 targeting HSA is still ongoing. The current limi
       * Reductions
       * Limited support of OpenMP runtime calls
       * NOTE: If you provide the -fdump-tree-ompexp-details option to the compiler, it will create a file with .ompexp suffix. This will have reason why turning OMP loops into kernels failed.
-   * Read/Write of globals in Kernel that is declared in host, is not supported. GCC would emit a warning describing about such global variable access. Correctness of program is not guaranteed in such cases.
-   * Scope to improve register allocation
+   * Read/Write of globals in Kernel that is declared in host, is not supported yet. GCC would emit a warning describing about such global variable access. Correctness of program is not guaranteed in such cases.
+   * Scope to improve register allocation (and reduce spilling)
    * Function calls: All function calls in a kernel, defined within same compilation unit, gets inlined at >=O1. Across multiple compilation units, one can perform Link time optimization (-flto -flto-partitions=none) to inline those functions.
