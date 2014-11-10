@@ -1,6 +1,6 @@
 # Introduction
 * HSA-OpenMP work aim towards enabling OpenMP users to target HSA device with minimal effort. This involves one-time-setup of HSA platform, building OpenMP applications using GCC(from hsa branch) and running on a HSA device.
-* NOTE: The initial work started with supporting some of the loop constructs of OpenMP 3.1 spec   
+* NOTE: The initial work started with supporting some of the constructs of OpenMP 3.1 spec   
 
 # What is HSA
 * If you are new to HSA, refer http://developer.amd.com/resources/heterogeneous-computing/what-is-heterogeneous-system-architecture-hsa/ to familiarize yourself
@@ -18,10 +18,9 @@ The following is a reference hardware configuration that was used for testing pu
   
 ## Software
 
-###  HSA pre-requisites
+###  HSA prerequisites
    * HSA enabled kernel image available at https://github.com/HSAFoundation/Linux-HSA-Drivers-And-Images-AMD
-   * HSA runtime available at https://github.com/HSAFoundation/HSA-Runtime-AMD
-   * OKRA runtime available at https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device 
+   * OKRA (Offloadable Kernel Runtime API) interface available at https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device. OKRA uses the HSA Runtime API and the implementation from: https://github.com/HSAFoundation/HSA-Runtime-AMD which is based on 1.0 Provisional specification
 
 ### OS
 Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
@@ -29,8 +28,8 @@ Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
    * OpenSuSE : Install x86_64 openSUSE 13.1 from http://software.opensuse.org/131/en.
 
 ### Other Software packages
-   * build-dependency package. On Ubuntu run "sudo apt-get build-dep gcc" at shell prompt
-   * build-essential package. On Ubuntu run "sudo apt-get install build-essential" at shell prompt
+   * build-dependency package. On Ubuntu, run "sudo apt-get build-dep gcc" at shell prompt
+   * build-essential package. On Ubuntu, run "sudo apt-get install build-essential" at shell prompt
    * Flex, bison, git, gcc, gcc-c++, make, libelf-dev
 
 ### GCC
@@ -39,7 +38,7 @@ Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
 # HSA Platform Setup
 ##  Setup KFD, firmware for HSA platform
 ### Download 
-   * Until all of the HSA drivers and features are available in stock linux and have been pulled down into distro we will need a special HSA enabled kernel image
+   * Until all of the HSA drivers and features are available in stock Linux and have been pulled down into distribution we will need a special HSA enabled kernel image
    * Please refer the section "Installing and configuring the kernel" in https://github.com/HSAFoundation/Linux-HSA-Drivers-And-Images-AMD for up-to-date kfd installation instruction
 ```
     $ cd ~ 
@@ -48,7 +47,7 @@ Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
 From here we can install our new image and setup the HSA KFD (the driver for HSA)and reboot to the new kernel.
 
 ### Install on Ubuntu
-KFD and Firmware for ubuntu is pre-packaged and available in just 'cloned' HSA-Drivers site
+KFD and Firmware for Ubuntu is pre-packaged and available in just 'cloned' HSA-Drivers site
 ```
     $ cd ~/HSA-Drivers-Linux-AMD
     $ sudo dpkg -i kfd-0.9/ubuntu/*.deb
@@ -56,7 +55,7 @@ KFD and Firmware for ubuntu is pre-packaged and available in just 'cloned' HSA-D
 
 ###  Install on OpenSuSE 13.1
 
-   * If you face problems with grahical installation - hang when it was about to switch to agraphics mode - use text based one using textmode=1 boot option when in GRUB menu. If you happen to run your installer in EFI mode, passing boot options is performed by pressing the e key while "Installation" isselected and then adding "textmode=1" at the end of the line beginning with linuxefi.  In non-EFI GRUB, you write boot options directly when you highlight "Installation" so just type "textmode=1" there and press Enter.
+   * If you face problems with graphical installation - hang when it was about to switch to agraphics mode - use text based one using textmode=1 boot option when in GRUB menu. If you happen to run your installer in EFI mode, passing boot options is performed by pressing the e key while "Installation" isselected and then adding "textmode=1" at the end of the line beginning with linuxefi.  In non-EFI GRUB, you write boot options directly when you highlight "Installation" so just type "textmode=1" there and press Enter.
    * Set kernel boot options with "nomodeset"
    * KFD for OpenSuSE has to be explicitly pulled from a different repository
 ```
@@ -103,7 +102,7 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
     $ cd gcc
     $ svn co svn://gcc.gnu.org/svn/gcc/branches/hsa src
 ```
-   * Pull mpc, mpfr, gmp pre-requisites required for gcc build. Also refer exhaustive list of pre-requisites at https://gcc.gnu.org/install/prerequisites.html
+   * Pull mpc, mpfr, gmp pre-requisites required for GCC build. If you still face issues in building GCC, refer exhaustive list of prerequisites at https://gcc.gnu.org/install/prerequisites.html
 ```
     $ ./src/contrib/download_prerequisites
 ```
@@ -135,9 +134,9 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
     Valid GPU ID is detected:...................Yes
     Can run HSA.................................YES
 ```
-  *  
+ 
 # Sanity check OKRA setup
-   * To sanity check your install you can run a small Squares test app (binary) - Set right environment variables in env.sh (runtime, kfd and hsakmt, see below for reference)
+   * To sanity check your install you can run a small Squares test app (binary) - Set right environment variables (of OKRA, HSA-Runtime, libhsakmt in LD_LIBRARY_PATH)in env.sh 
 ```
    $ cd ~/Okra-Interface-to-HSA-Device/okra/samples/
    $ cat env.sh
@@ -162,7 +161,7 @@ PASSED
 ```
   $ git clone https://github.com/HSAFoundation/HSA-OpenMP-GCC-AMD.git
 ```
-* Set PATH of OKRA, HSA-Runtime, libhsakmt and GCC in 'env.sh'
+* Set OKRA, HSA-Runtime, libhsakmt in $LD_LIBRARY_PATH and point to just built GCC in $PATH(in 'env.sh'
 ```
   $ cd HSA-OpenMP-GCC-AMD/samples
   $ cat env.sh
@@ -187,6 +186,7 @@ PASSED
   $ ./run.sh
     Vector Copy - Passed
 ```
+   If you get an error "Unable to load libokra_x86_64.so," typically it means the path set in 'env.sh' is not quite right.
 * Build and run matrixMultiply
 ```
   $ cd matrixMultiply
@@ -195,7 +195,7 @@ PASSED
     Matrix multiplication  - Passed
 ```
   * NOTE1:  HSA run time will expect the HSA kernel in object file with the same name as the input file, only with the suffix changed to .o, in the current working directory when executing the program.  If you use LTO, there is no input file (such as when compiling from standard input) or the input file name does not have a dot in it, run-time will expect the HSA ELF sections in a file called hsakernel.o.  This is a temporary situation and will be fixed,of course.
-  * NOTE2: If you also provide the -fdump-tree-ompexp-details option to the compiler, it will create a file with .ompexp suffix which you can search for optimization notes indicating whether the compiler has succeeded in turning OMP loops into kernels stripped off all  OMP-generated control flow and suitable for a GPGPU.  If it for some  reason failed, the note will also give you the reason why. In this example, however, it reports success like this:
+  * NOTE2: If you also provide the -fdump-tree-ompexp-details option to the compiler, it will create a file with .ompexp suffix which you can search for optimization notes indicating whether the compiler has succeeded in turning OMP loops into kernels stripped off all  OMP-generated control flow and suitable for a GPGPU.  If it for some  reason failed, the note will also give you the reason why. In vectorCopy example, however, it reports success like this:
 ```
      omp_veccopy.c:13:12: note: Parallel construct will be turned into an HSA kernel
 ```
@@ -209,7 +209,7 @@ PASSED
       * Uses OKRA layer to launch kernel with right dimension, grid and group size
 
 # How to read the textural form of generated BRIG(Kernel) 
-   HSA foundation has tools to assemble (hsail to BRIG) and disassemble (BRIG to hsail) at https://github.com/HSAFoundation/HSAIL-Tools. Download the HSAIL-Tools, follow the README instructions to build, use the disassembler to read the BRIG generated by GCC
+   HSA foundation has tools to assemble (HSAIL to BRIG) and disassemble (BRIG to HSAIL) at https://github.com/HSAFoundation/HSAIL-Tools. Download the HSAIL-Tools, follow the README instructions to build, use the disassembler to read the BRIG generated by GCC
 ```
    $ git clone https://github.com/HSAFoundation/HSAIL-Tools
    $ cd libHSAIL
@@ -219,7 +219,7 @@ PASSED
 
 #  Current Limitations:
 Complete support for OpenMP 3.1 targeting HSA is still ongoing. The current limitations are:
-   * Unsupport OpenMP constructs: 
+   * Unsupported OpenMP constructs: 
       * Non-looping construct like "omp section"
       * Multiple OMP constructs within OMP parallel
       * parallel construct within another parallel construct
