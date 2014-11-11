@@ -33,7 +33,9 @@ Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
    * Flex, bison, git, gcc, gcc-c++, make, libelf-dev
 
 ### GCC
-   * GCC with HSA support available in 'hsa' branch at http://gcc.gnu.org/svn/gcc/branches/hsa/
+   * GCC with HSA support available in 'hsa' branch at http://gcc.gnu.org/svn/gcc/branches/hsa/   
+There is also a README in svn repository with recipe instructions (Ref: https://gcc.gnu.org/viewcvs/gcc/branches/hsa/gcc/README.hsa?view=markup)
+
 
 # HSA Platform Setup
 ##  Setup KFD, firmware for HSA platform
@@ -55,8 +57,7 @@ KFD and Firmware for Ubuntu is pre-packaged and available in just 'cloned' HSA-D
 
 ###  Install on OpenSuSE 13.1
 
-   * If you face problems with graphical installation - hang when it was about to switch to agraphics mode - use text based one using textmode=1 boot option when in GRUB menu. If you happen to run your installer in EFI mode, passing boot options is performed by pressing the e key while "Installation" isselected and then adding "textmode=1" at the end of the line beginning with linuxefi.  In non-EFI GRUB, you write boot options directly when you highlight "Installation" so just type "textmode=1" there and press Enter.
-   * Set kernel boot options with "nomodeset"
+   * If you face problems with graphical installation - hang when it was about to switch to a graphics mode - use text based one using textmode=1 boot option when in GRUB menu. If you happen to run your installer in EFI mode, passing boot options is performed by pressing the e key while "Installation" isselected and then adding "textmode=1" at the end of the line beginning with linuxefi.  In non-EFI GRUB, you write boot options directly when you highlight "Installation" so just type "textmode=1" there and press Enter. Alternatively, one can also set kernel boot options with "nomodeset"
    * KFD for OpenSuSE has to be explicitly pulled from a different repository
 ```
     $ zypper addrepo http://download.opensuse.org/repositories/home:/jamborm:/hsa-kfd/openSUSE_13.1_standard/ kfd-kernels
@@ -70,7 +71,7 @@ Firmware need to be downloaded and copied to the location as specified below:
     $ tar xzf radeon_ucode.tar.gz
     $ cp -iv radeon_ucode/kaveri_*.bin /usr/lib/firmware/radeon/
 ```
-   * Remove "nomodeset" from /etc/default/grub as mentioned in  http://doc.opensuse.org/release-notes/x86_64/openSUSE/13.1/#sec.114.kms
+   * If you have used "nomodeset" option in kernel boot, remove "nomodeset" from /etc/default/grub as mentioned in  http://doc.opensuse.org/release-notes/x86_64/openSUSE/13.1/#sec.114.kms
 
 ### Create a KFD device and reboot
 ```
