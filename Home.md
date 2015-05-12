@@ -16,16 +16,15 @@ The following is a reference hardware configuration that was used for testing pu
 * Memory: G.SKILL Ripjaws X Series 16GB (2 x 8GB) 240-Pin DDR3 SDRAM DDR3 2133
 * No discrete GPU present in the system
   
-## Software
-
-###  HSA prerequisites
-   * HSA enabled kernel image available at https://github.com/HSAFoundation/Linux-HSA-Drivers-And-Images-AMD
-   * OKRA (Offloadable Kernel Runtime API) interface available at https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device. OKRA uses the HSA Runtime API and the implementation from: https://github.com/HSAFoundation/HSA-Runtime-AMD which is based on 1.0 Provisional specification
+## Software 
 
 ### OS
 Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
    * Ubuntu : 14.04 64-bit edition available at http://www.ubuntu.com/download
    * OpenSuSE : Install x86_64 openSUSE 13.1 from http://software.opensuse.org/131/en.
+
+###  HSA prerequisites
+   * HSA enabled kernel image for kfd 1.2 available at https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD
 
 ### Other Software packages
    * build-dependency package. On Ubuntu, run "sudo apt-get build-dep gcc" at shell prompt
@@ -41,10 +40,10 @@ There is also a README in svn repository with recipe instructions (Ref: https://
 ##  Setup KFD, firmware for HSA platform
 ### Download 
    * Until all of the HSA drivers and features are available in stock Linux and have been pulled down into distribution we will need a special HSA enabled kernel image
-   * Please refer the section "Installing and configuring the kernel" in https://github.com/HSAFoundation/Linux-HSA-Drivers-And-Images-AMD for up-to-date kfd installation instruction
+   * Please refer the section "Installing and configuring the kernel" in https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD for up-to-date kfd installation instruction
 ```
     $ cd ~ 
-    $ git clone https://github.com/HSAFoundation/Linux-HSA-Drivers-And-Images-AMD.git
+    $ git clone https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD.git
 ```
 From here we can install our new image and setup the HSA KFD (the driver for HSA)and reboot to the new kernel.
 
@@ -52,7 +51,7 @@ From here we can install our new image and setup the HSA KFD (the driver for HSA
 KFD and Firmware for Ubuntu is pre-packaged and available in just 'cloned' HSA-Drivers site
 ```
     $ cd ~/HSA-Drivers-Linux-AMD
-    $ sudo dpkg -i kfd-0.9/ubuntu/*.deb
+    $ sudo dpkg -i kfd-1.2/ubuntu/*.deb
 ```
 
 ###  Install on OpenSuSE 13.1
@@ -65,12 +64,6 @@ KFD and Firmware for Ubuntu is pre-packaged and available in just 'cloned' HSA-D
 ```
 You will be asked whether you trust a key with fingerprint  D0B75ED5820890CD9F7D54E3740AE7AF302697A8.  Please do.
 
-Firmware need to be downloaded and copied to the location as specified below:
-```
-    $ wget http://people.freedesktop.org/~gabbayo/kfd-v0.9/radeon_ucode.tar.gz
-    $ tar xzf radeon_ucode.tar.gz
-    $ cp -iv radeon_ucode/kaveri_*.bin /usr/lib/firmware/radeon/
-```
    * If you have used "nomodeset" option in kernel boot, remove "nomodeset" from /etc/default/grub as mentioned in  http://doc.opensuse.org/release-notes/x86_64/openSUSE/13.1/#sec.114.kms
 
 ### Create a KFD device and reboot
@@ -81,7 +74,7 @@ Firmware need to be downloaded and copied to the location as specified below:
 ```
  * After reboot, 'uname -a' will show something like:
 ```
-Linux Kaveri-HSA 3.14.11-031460-generic #201409270116 SMP Sat Sep 27 01:17:40 IDT 2014 x86_64 x86_64 x86_64 GNU/Linux
+Linux <nodename> 3.19.0-031950-generic #201503241132 SMP Tue Mar 24 11:33:39 IST 2015 x86_64 x86_64 x86_64 GNU/Linux
 ```
 ##  Download HSA Runtime
 Now we need a runtime for executing HSAIL code. To get latest runtime:
@@ -89,13 +82,7 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
     $ cd ~ 
     $ git clone https://github.com/HSAFoundation/HSA-Runtime-AMD
 ```
-## Download OKRA Runtime
-* OKRA is a runtime library that enables applications to do compute offloads to HSA-enabled GPUs.
-* GCC uses this OKRA API to lauch kernel on GPU. Latest OKRA can be downloaded from HSA foundation repository
-```
-    $ cd ~ 
-    $ git clone https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device.git
-```
+
 #  Build and Install GCC
    * Pull the GCC sources from hsa branch. Create source, build and installation directory under gcc directory
 ```
@@ -135,23 +122,9 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
     Valid GPU ID is detected:...................Yes
     Can run HSA.................................YES
 ```
- 
-# Sanity check OKRA setup
-   * To sanity check your install you can run a small Squares test app (binary) - Set right environment variables (of OKRA, HSA-Runtime, libhsakmt in LD_LIBRARY_PATH)in env.sh 
-```
-   $ cd ~/Okra-Interface-to-HSA-Device/okra/samples/
-   $ cat env.sh
-    #Set the below environment variables appropriately
-    #This should point to top of the directory obtained after downloading from this github repo: https://github.com/HSAFoundation/Okra-Interface-to-HSA-Device
-    HSA_OKRA_PATH=$PATH_TO_OKRA/Okra-Interface-to-HSA-Device
-    #This should point to top of the directory obtained after downloading from this github repo: https://github.com/HSAFoundation/HSA-Runtime-AMD
-    HSA_RUNTIME_PATH=$PATH_TO_HSA_RUNTIME/HSA-Runtime-AMD
-    #This should point to the libhsakmt directory obtained after downloading from this github repo: https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD/tree/master/kfd-0.9/libhsakmt
-    HSA_KMT_PATH=$PATH_TO_HSA_DRIVERS/HSA-Drivers-Linux-AMD/kfd-0.9/libhsakmt
-    #OKRA has been tested only with 64 bit, so make sure you point to 64-bit binaries of HSA Runtime and KMT libraries
-    export LD_LIBRARY_PATH=$HSA_OKRA_PATH/okra/dist/bin:$HSA_RUNTIME_PATH/lib/x86_64:$HSA_KMT_PATH/lnx64a:$LD_LIBRARY_PATH
-   $ source env.sh
-   $ ./runSquares.sh
+export LD_LIBRARY_PATH=$HSA_RUNTIME_PATH/lib:$LD_LIBRARY_PATH
+$ source env.sh
+$ ./runSquares.sh
 using source from Squares.hsail
 0->0,  1->1,  2->4,  3->9,  4->16,  5->25,  6->36,  7->49,  8->64,  9->81,  10->100,  11->121,  12->144,  13->169,  14->196,  15->225,  16->256,  17->289,  18->324,  19->361,  20->400,  21->441,  22->484,  23->529,  24->576,  25->625,  26->676,  27->729,  28->784,  29->841,  30->900,  31->961,  32->1024,  33->1089,  34->1156,  35->1225,  36->1296,  37->1369,  38->1444,  39->1521,
 PASSED
