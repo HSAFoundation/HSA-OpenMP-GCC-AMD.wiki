@@ -19,12 +19,12 @@ The following is a reference hardware configuration that was used for testing pu
 ## Software 
 
 ### OS
-Actual set-up is tested with Ubuntu and OpenSuSE platform.To download:
+Actual set-up is tested with Ubuntu and openSUSE platform.To download:
    * Ubuntu : 14.04 64-bit edition available at http://www.ubuntu.com/download
-   * OpenSuSE : Install x86_64 openSUSE 13.1 from http://software.opensuse.org/131/en.
+   * openSUSE : Install x86_64 openSUSE Tumbleweed from https://en.opensuse.org/Portal:Tumbleweed
 
 ###  HSA prerequisites
-   * HSA enabled kernel image for kfd 1.2 available at https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD
+   * HSA enabled kernel image for kfd 1.2 available at https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD  (openSUSE tumbleweed kernel works too, you still need to provide the firmware and create KFD device as described below, though).
 
 ### Other Software packages
    * build-dependency package. On Ubuntu, run "sudo apt-get build-dep gcc" at shell prompt
@@ -39,7 +39,7 @@ There is also a README in svn repository with recipe instructions (Ref: https://
 # HSA Platform Setup
 ##  Setup KFD, firmware for HSA platform
 ### Download 
-   * Until all of the HSA drivers and features are available in stock Linux and have been pulled down into distribution we will need a special HSA enabled kernel image
+   * Unless you run Linux kernel 3.19 or newer, you most probably need a special HSA enabled kernel image
    * Please refer the section "Installing and configuring the kernel" in https://github.com/HSAFoundation/HSA-Drivers-Linux-AMD for up-to-date kfd installation instruction
 ```
     $ cd ~ 
@@ -54,17 +54,15 @@ KFD and Firmware for Ubuntu is pre-packaged and available in just 'cloned' HSA-D
     $ sudo dpkg -i kfd-1.2/ubuntu/*.deb
 ```
 
-###  Install on OpenSuSE 13.1
+###  Install on OpenSuSE Tumbleweed
 
-   * If you face problems with graphical installation - hang when it was about to switch to a graphics mode - use text based one using textmode=1 boot option when in GRUB menu. If you happen to run your installer in EFI mode, passing boot options is performed by pressing the e key while "Installation" isselected and then adding "textmode=1" at the end of the line beginning with linuxefi.  In non-EFI GRUB, you write boot options directly when you highlight "Installation" so just type "textmode=1" there and press Enter. Alternatively, one can also set kernel boot options with "nomodeset"
-   * KFD for OpenSuSE has to be explicitly pulled from a different repository
+   * openSUSE Tumbleweed kernel is new enough for HSA and allows you to run it (as opposed to openSUSE 13.2 or older which would need a kernel upgrade).
+   * You however probably need radeon kaveri firmware, get it by doing something like the following:
 ```
-    $ zypper addrepo http://download.opensuse.org/repositories/home:/jamborm:/hsa-kfd/openSUSE_13.1_standard/ kfd-kernels
-    $ zypper install --from kfd-kernels kernel-default kmodule-ordering
+    $ wget http://people.freedesktop.org/~gabbayo/kfd-v1.2/radeon_ucode.tar.gz
+    $ tar xzf radeon_ucode.tar.gz
+    $ cp -iv radeon/kaveri*.bin /lib/firmware/radeon/
 ```
-You will be asked whether you trust a key with fingerprint  D0B75ED5820890CD9F7D54E3740AE7AF302697A8.  Please do.
-
-   * If you have used "nomodeset" option in kernel boot, remove "nomodeset" from /etc/default/grub as mentioned in  http://doc.opensuse.org/release-notes/x86_64/openSUSE/13.1/#sec.114.kms
 
 ### Create a KFD device and reboot
 ```
@@ -161,7 +159,8 @@ Now we need a runtime for executing HSAIL code. To get latest runtime:
    $ git clone https://github.com/HSAFoundation/HSAIL-Tools
    $ cd libHSAIL
    $ make -j LLVM_CONFIG=llvm-config-3.2
-   $ ./build_linux/hsailasm -disassemble omp_veccopy.o ==> Generates omp_veccopy.hsail
+   $ objcopy -O binary -j .brig omp_veccopy.o omp_veccopy.brig
+   $ ./build_linux/hsailasm -disassemble omp_veccopy.brig ==> Generates omp_veccopy.hsail
 ```
 
 #  Current Limitations:
